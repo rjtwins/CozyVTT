@@ -7,6 +7,7 @@ import {
   generateUniqueFilename,
   getFilePath,
   getFileSizeLimit,
+  getMaximumFileSizeLimit,
   isAllowedExtension,
   ensureDirectory,
   getTempDirectory,
@@ -147,7 +148,7 @@ export function setAssetMetadata(assetType: AssetType, scope: AssetScope = 'GLOB
 export const uploadGeneric = multer({
   storage,
   limits: {
-    fileSize: 25 * 1024 * 1024, // Max 25MB (largest allowed size)
+    fileSize: getMaximumFileSizeLimit(),
     files: 1, // Only allow one file per request
   },
   // No fileFilter - accept all files, validate in middleware

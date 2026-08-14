@@ -101,6 +101,12 @@ services:
       args:
         VITE_API_URL: ""        # Empty = use relative URLs; Nginx proxies /api/* to backend
         VITE_SOCKET_URL: ""     # Empty = use relative URLs; Nginx proxies /socket.io/* to backend
+        VITE_MAX_MAP_SIZE_MB: ${MAX_MAP_SIZE_MB:-50}
+        VITE_MAX_TOKEN_SIZE_MB: ${MAX_TOKEN_SIZE_MB:-5}
+        VITE_MAX_AUDIO_SIZE_MB: ${MAX_AUDIO_SIZE_MB:-20}
+        VITE_MAX_AVATAR_SIZE_MB: ${MAX_AVATAR_SIZE_MB:-2}
+        VITE_MAX_DOCUMENT_SIZE_MB: ${MAX_DOCUMENT_SIZE_MB:-10}
+        VITE_MAX_OTHER_SIZE_MB: ${MAX_OTHER_SIZE_MB:-250}
     image: cozyvtt-frontend:latest
     container_name: cozyvtt-frontend
     restart: unless-stopped
