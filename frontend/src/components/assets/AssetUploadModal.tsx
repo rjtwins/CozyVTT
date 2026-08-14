@@ -7,6 +7,20 @@ import { useAuth } from '../../contexts/AuthContext';
 import campaignService from '../../services/campaign.service';
 import { Button, Modal } from '@/components/ui';
 
+const bytesFromMegabytes = (value: string | undefined, fallbackMegabytes: number): number => {
+  const megabytes = Number(value);
+  return (Number.isFinite(megabytes) && megabytes > 0 ? megabytes : fallbackMegabytes) * 1024 * 1024;
+};
+
+const maxSizes: Record<AssetType, number> = {
+  [AssetType.MAP]: bytesFromMegabytes(import.meta.env.VITE_MAX_MAP_SIZE_MB, 50),
+  [AssetType.TOKEN]: bytesFromMegabytes(import.meta.env.VITE_MAX_TOKEN_SIZE_MB, 5),
+  [AssetType.AUDIO]: bytesFromMegabytes(import.meta.env.VITE_MAX_AUDIO_SIZE_MB, 20),
+  [AssetType.AVATAR]: bytesFromMegabytes(import.meta.env.VITE_MAX_AVATAR_SIZE_MB, 2),
+  [AssetType.DOCUMENT]: bytesFromMegabytes(import.meta.env.VITE_MAX_DOCUMENT_SIZE_MB, 10),
+  [AssetType.OTHER]: bytesFromMegabytes(import.meta.env.VITE_MAX_OTHER_SIZE_MB, 250),
+};
+
 interface AssetUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -133,15 +147,6 @@ export default function AssetUploadModal({ isOpen, onClose, onSuccess, defaultTy
 
   // Validate file based on asset type
   const validateFile = (file: File, type: AssetType): string | null => {
-    const maxSizes: Record<AssetType, number> = {
-      [AssetType.MAP]: 25 * 1024 * 1024,
-      [AssetType.TOKEN]: 5 * 1024 * 1024,
-      [AssetType.AUDIO]: 10 * 1024 * 1024,
-      [AssetType.AVATAR]: 2 * 1024 * 1024,
-      [AssetType.DOCUMENT]: 10 * 1024 * 1024,
-      [AssetType.OTHER]: 10 * 1024 * 1024,
-    };
-
     const allowedTypes: Record<AssetType, string[]> = {
       [AssetType.MAP]: ['image/jpeg', 'image/png', 'image/webp'],
       [AssetType.TOKEN]: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],

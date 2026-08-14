@@ -15,11 +15,20 @@ export type AssetScope = 'GLOBAL' | 'USER' | 'CAMPAIGN';
 /**
  * File size limits in bytes
  */
+function getConfiguredFileSizeLimit(variableName: string, fallbackMegabytes: number): number {
+  const configuredMegabytes = Number(process.env[variableName]);
+  const megabytes = Number.isFinite(configuredMegabytes) && configuredMegabytes > 0
+    ? configuredMegabytes
+    : fallbackMegabytes;
+
+  return megabytes * 1024 * 1024;
+}
+
 export const FILE_SIZE_LIMITS = {
-  MAP: 25 * 1024 * 1024,      // 25 MB
-  TOKEN: 5 * 1024 * 1024,     // 5 MB
-  AUDIO: 10 * 1024 * 1024,    // 10 MB
-  AVATAR: 2 * 1024 * 1024,    // 2 MB
+  MAP: getConfiguredFileSizeLimit('MAX_MAP_SIZE_MB', 50),
+  TOKEN: getConfiguredFileSizeLimit('MAX_TOKEN_SIZE_MB', 5),
+  AUDIO: getConfiguredFileSizeLimit('MAX_AUDIO_SIZE_MB', 20),
+  AVATAR: getConfiguredFileSizeLimit('MAX_AVATAR_SIZE_MB', 2),
 } as const;
 
 /**
@@ -164,6 +173,13 @@ export async function ensureDirectory(dirPath: string): Promise<void> {
  */
 export function getFileSizeLimit(assetType: AssetType): number {
   return FILE_SIZE_LIMITS[assetType];
+}
+
+/**
+ * Get the largest configured file size limit for generic uploads.
+ */
+export function getMaximumFileSizeLimit(): number {
+  return Math.max(...Object.values(FILE_SIZE_LIMITS));
 }
 
 /**
